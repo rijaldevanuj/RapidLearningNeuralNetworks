@@ -25,7 +25,7 @@ Meta-learning ("learning-to-learn") trains a model across many tasks so it can a
 
 ## Project report
 
-Full report: [Google Drive](GOOGLE_DRIVE_LINK)
+Full report: [Google Drive](https://drive.google.com/file/d/1t6dre5OCaLGtB8s-Y2DKQmHaBqSvm-X-/view?usp=sharing)
 
 ## How to run the experiments on Google Colab
 
