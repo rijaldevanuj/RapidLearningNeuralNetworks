@@ -4,7 +4,30 @@ A software replication of selected experiments from Ortner et al., *Nature Commu
 
 ---
 
-## Run the experiments on Google Colab
+## About the project
+
+Meta-learning ("learning-to-learn") trains a model across many tasks so it can adapt to a new one from a few examples and a few parameter updates. The reference study combines this with **phase-change-memory (PCM) in-memory computing**, where analog memory devices store the weights and compute in place [[1]](#references), [[7]](#references). This project checks, in software, whether rapid adaptation survives low-precision weights and PCM-like device noise.
+
+- **Experiment 1:** a 4-block CNN trained with MAML [[2]](#references) on Omniglot [[4]](#references) (5-way 5-shot). Four inner-loop updates adapt only the final dense layer; the outer loop uses Adam on all parameters. FP32 and 4-bit meta-training are compared, with 964 training and 659 unseen test classes.
+- **Experiment 2:** a recurrent spiking network (250 LIF trainee, 800-neuron learning-signal generator) trained with natural e-prop [[3]](#references) to produce two joint velocities for a simulated robot arm after a single update.
+- **PCM emulation:** programming noise, drift and read noise are applied to the weights, following the PCM noise model of IBM's Analog Hardware Acceleration Kit [[6]](#references), [[5]](#references). Weights map to differential device pairs, and global drift compensation is optional.
+
+**Headline results** (software and emulation only)
+
+- Omniglot, 600 unseen tasks: **97.7%** (FP32) and **97.6%** (4-bit meta-trained) after four updates; the paper reports 99% and 97% on 100 tasks [[1]](#references).
+- 4-bit model after one simulated year of drift: **97.5%**; with programming noise ×8: **57.8%**.
+- Robot arm: one update cuts RMS velocity error from 0.426 to 0.136 rad/s (base) and from 0.354 to 0.182 rad/s (shoulder).
+
+**Scope and differences from the paper**
+
+- No physical PCM chip, energy measurement or real robot was used. Not modelled: DAC/ADC quantization, IR drop and device failures.
+- The e-prop experiment uses simplified two-joint forward kinematics instead of the paper's full Denavit–Hartenberg model of the arm, an inner learning rate of 0.01 (the paper uses 1e-4), and 6,000 training iterations (the paper uses 100,000). The remaining unspecified settings are chosen as documented in `eprop_l2l.py`.
+
+## Project report
+
+Full report: [Google Drive](GOOGLE_DRIVE_LINK)
+
+## How to run the experiments on Google Colab
 
 **Files**
 
@@ -85,31 +108,6 @@ Each run starts with a noise-free sanity check that should match the ideal resul
 !python eprop_l2l.py --out {base}/eprop --eval_only --prog_scale 4 --t_inf 0
 !cp {base}/eprop/eval.json {base}/eprop/eval_prog4.json
 ```
-
----
-
-## About the project
-
-Meta-learning ("learning-to-learn") trains a model across many tasks so it can adapt to a new one from a few examples and a few parameter updates. The reference study combines this with **phase-change-memory (PCM) in-memory computing**, where analog memory devices store the weights and compute in place [[1]](#references), [[7]](#references). This project checks, in software, whether rapid adaptation survives low-precision weights and PCM-like device noise.
-
-- **Experiment 1:** a 4-block CNN trained with MAML [[2]](#references) on Omniglot [[4]](#references) (5-way 5-shot). Four inner-loop updates adapt only the final dense layer; the outer loop uses Adam on all parameters. FP32 and 4-bit meta-training are compared, with 964 training and 659 unseen test classes.
-- **Experiment 2:** a recurrent spiking network (250 LIF trainee, 800-neuron learning-signal generator) trained with natural e-prop [[3]](#references) to produce two joint velocities for a simulated robot arm after a single update.
-- **PCM emulation:** programming noise, drift and read noise are applied to the weights, following the PCM noise model of IBM's Analog Hardware Acceleration Kit [[6]](#references), [[5]](#references). Weights map to differential device pairs, and global drift compensation is optional.
-
-**Headline results** (software and emulation only)
-
-- Omniglot, 600 unseen tasks: **97.7%** (FP32) and **97.6%** (4-bit meta-trained) after four updates; the paper reports 99% and 97% on 100 tasks [[1]](#references).
-- 4-bit model after one simulated year of drift: **97.5%**; with programming noise ×8: **57.8%**.
-- Robot arm: one update cuts RMS velocity error from 0.426 to 0.136 rad/s (base) and from 0.354 to 0.182 rad/s (shoulder).
-
-**Scope and differences from the paper**
-
-- No physical PCM chip, energy measurement or real robot was used. Not modelled: DAC/ADC quantization, IR drop and device failures.
-- The e-prop experiment uses simplified two-joint forward kinematics instead of the paper's full Denavit–Hartenberg model of the arm, an inner learning rate of 0.01 (the paper uses 1e-4), and 6,000 training iterations (the paper uses 100,000). The remaining unspecified settings are chosen as documented in `eprop_l2l.py`.
-
-## Project report
-
-Full report: [Google Drive](GOOGLE_DRIVE_LINK)
 
 ## References
 
